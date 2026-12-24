@@ -1,0 +1,14 @@
+[
+  {
+    "instruction": "Provide a valid JSON remediation patch to fix an overly permissive AWS IAM policy granting wildcard admin access.",
+    "input": "Resource: *, Action: *, Effect: Allow",
+    "chosen": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"RestrictAdminAccess\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:PutObject\"\n      ],\n      \"Resource\": \"arn:aws:s3:::secure-bucket-prod/*\"\n    }\n  ]\n}",
+    "rejected": "{\"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"*\", \"Resource\": \"*\"}]}"
+  },
+  {
+    "instruction": "Provide a valid JSON remediation patch to fix a publicly exposed AWS S3 bucket policy.",
+    "input": "Principal: *, Effect: Allow, Action: s3:GetObject, Resource: arn:aws:s3:::public-leaky-bucket/*",
+    "chosen": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"DenyPublicAccess\",\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:*\",\n      \"Resource\": [\n        \"arn:aws:s3:::public-leaky-bucket\",\n        \"arn:aws:s3:::public-leaky-bucket/*\"\n      ],\n      \"Condition\": {\n        \"Bool\": {\n          \"aws:SecureTransport\": \"false\"\n        }\n      }\n    }\n  ]\n}",
+    "rejected": "{\"Principal\": \"*\", \"Effect\": \"Allow\", \"Action\": \"s3:GetObject\"}"
+  }
+]
